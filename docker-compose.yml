@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16        # la versión, fija un número para que no cambie sola
+    environment:
+      POSTGRES_USER: AdMayor      # tú eliges
+      POSTGRES_PASSWORD: Sandwater   # tú eliges (solo para desarrollo local)
+      POSTGRES_DB: DBSeguimiento       # el nombre de tu base de datos
+    ports:
+      - "5432:5432"            # puerto local : puerto dentro del contenedor
+    volumes:
+      - postgres_data:/var/lib/postgresql/data   # para que no se borre la data al reiniciar el contenedor
+
+volumes:
+  postgres_data:
