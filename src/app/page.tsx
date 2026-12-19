@@ -6,9 +6,6 @@ import { useSession, signIn, signOut } from "next-auth/react";
 type EstadoPostulacion = "APLICADO" | "ENTREVISTA" | "RECHAZADO" | "OFERTA";
 type Tema = "light" | "dark";
 
-// Error de tipos a propósito, solo para probar que el CI lo detecta.
-const pruebaErrorDeTipos: number = "esto no es un número";
-
 interface Postulacion {
   id: string;
   empresa: string;
@@ -49,6 +46,9 @@ export default function Home() {
   const [cargo, setCargo] = useState("");
   const [estado, setEstado] = useState<EstadoPostulacion>("APLICADO");
   const [fechaPostulacion, setFechaPostulacion] = useState("");
+  const [linkOferta, setLinkOferta] = useState("");
+  const [sueldoEstimado, setSueldoEstimado] = useState("");
+  const [notas, setNotas] = useState("");
 
   useEffect(() => {
     const guardado = localStorage.getItem("tema");
@@ -92,16 +92,24 @@ export default function Home() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
+    const body: Record<string, unknown> = { empresa, cargo, estado, fechaPostulacion };
+    if (linkOferta.trim()) body.linkOferta = linkOferta.trim();
+    if (sueldoEstimado.trim()) body.sueldoEstimado = Number(sueldoEstimado);
+    if (notas.trim()) body.notas = notas.trim();
+
     await fetch("/api/postulaciones", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ empresa, cargo, estado, fechaPostulacion }),
+      body: JSON.stringify(body),
     });
 
     setEmpresa("");
     setCargo("");
     setEstado("APLICADO");
     setFechaPostulacion("");
+    setLinkOferta("");
+    setSueldoEstimado("");
+    setNotas("");
 
     cargarPostulaciones();
   }
@@ -206,6 +214,27 @@ export default function Home() {
               required
               className="rounded-full border border-foreground/15 bg-transparent px-4 py-2 focus:border-wine focus:outline-none"
             />
+            <input
+              type="url"
+              value={linkOferta}
+              onChange={(e) => setLinkOferta(e.target.value)}
+              placeholder="Link de la oferta (opcional)"
+              className="rounded-full border border-foreground/15 bg-transparent px-4 py-2 placeholder:text-foreground/40 focus:border-wine focus:outline-none"
+            />
+            <input
+              type="number"
+              value={sueldoEstimado}
+              onChange={(e) => setSueldoEstimado(e.target.value)}
+              placeholder="Sueldo estimado (opcional)"
+              className="rounded-full border border-foreground/15 bg-transparent px-4 py-2 placeholder:text-foreground/40 focus:border-wine focus:outline-none"
+            />
+            <textarea
+              value={notas}
+              onChange={(e) => setNotas(e.target.value)}
+              placeholder="Notas (opcional)"
+              rows={2}
+              className="rounded-2xl border border-foreground/15 bg-transparent px-4 py-2 placeholder:text-foreground/40 focus:border-wine focus:outline-none sm:col-span-2"
+            />
             <button
               type="submit"
               className="rounded-full bg-wine px-6 py-3 font-semibold text-white shadow-lg shadow-wine/30 transition-transform hover:scale-[1.02] hover:bg-wine/90 sm:col-span-2"
@@ -233,6 +262,21 @@ export default function Home() {
                   <div>
                     <p className="font-semibold">{p.empresa}</p>
                     <p className="text-sm text-foreground/60">{p.cargo}</p>
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-foreground/50">
+                      {p.sueldoEstimado != null && (
+                        <span>${p.sueldoEstimado.toLocaleString("es-CL")}</span>
+                      )}
+                      {p.linkOferta && (
+                        <a
+                          href={p.linkOferta}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline-offset-2 hover:text-wine hover:underline"
+                        >
+                          Ver oferta
+                        </a>
+                      )}
+                    </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <select
