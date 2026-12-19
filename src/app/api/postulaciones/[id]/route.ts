@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-
-const USUARIO_ID_TEMPORAL = "USUARIO-DE-PRUEBA";
+import { auth } from "@/auth";
 
 const ActualizarPostulacionSchema = z.object({
   empresa: z.string().min(1).optional(),
@@ -18,6 +17,11 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "No autenticado" }, { status: 401 });
+  }
+
   const { id } = await params;
   const body = await request.json();
   const parsed = ActualizarPostulacionSchema.safeParse(body);
@@ -27,7 +31,7 @@ export async function PATCH(
   }
 
   const existente = await prisma.postulacion.findFirst({
-    where: { id, usuarioId: USUARIO_ID_TEMPORAL },
+    where: { id, usuarioId: session.user.id },
   });
 
   if (!existente) {
@@ -46,10 +50,15 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "No autenticado" }, { status: 401 });
+  }
+
   const { id } = await params;
 
   const existente = await prisma.postulacion.findFirst({
-    where: { id, usuarioId: USUARIO_ID_TEMPORAL },
+    where: { id, usuarioId: session.user.id },
   });
 
   if (!existente) {

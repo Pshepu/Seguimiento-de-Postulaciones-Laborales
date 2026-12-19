@@ -21,6 +21,7 @@ interface Postulacion {
 const ESTADOS: EstadoPostulacion[] = ["APLICADO", "ENTREVISTA", "RECHAZADO", "OFERTA"];
 
 export default function Home() {
+  const { data: session, status } = useSession();
   const [postulaciones, setPostulaciones] = useState<Postulacion[]>([]);
   const [cargando, setCargando] = useState(true);
 
@@ -31,14 +32,23 @@ export default function Home() {
 
   async function cargarPostulaciones() {
     const res = await fetch("/api/postulaciones");
+    if (!res.ok) {
+      setPostulaciones([]);
+      setCargando(false);
+      return;
+    }
     const data = await res.json();
     setPostulaciones(data);
     setCargando(false);
   }
 
   useEffect(() => {
-    cargarPostulaciones();
-  }, []);
+    if (status === "authenticated") {
+      cargarPostulaciones();
+    } else if (status === "unauthenticated") {
+      setCargando(false);
+    }
+  }, [status]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -74,6 +84,22 @@ export default function Home() {
 
   return (
     <main className="mx-auto max-w-2xl p-8">
+      {status === "unauthenticated" && (
+        <button
+          onClick={() => signIn("google")}
+          className="mb-4 rounded bg-black px-4 py-2 text-white"
+        >
+          Iniciar sesión con Google
+        </button>
+      )}
+      {status === "authenticated" && (
+        <div className="mb-4 flex items-center justify-between">
+          <p>Hola, {session.user?.name}</p>
+          <button onClick={() => signOut()} className="text-sm text-red-600">
+            Cerrar sesión
+          </button>
+        </div>
+      )}
       <h1 className="mb-6 text-2xl font-bold">Seguimiento de Postulaciones</h1>
 
       <form onSubmit={handleSubmit} className="mb-8 flex flex-col gap-3 rounded-lg border p-4">

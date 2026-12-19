@@ -2,8 +2,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-
-const UUSARIO_ID_TEMPORAL = "USUARIO-DE-PRUEBA";
+import { auth } from "@/auth";
 
 const CrearPostulacionSchema = z.object({
   empresa: z.string().min(1),
@@ -15,15 +14,25 @@ const CrearPostulacionSchema = z.object({
   sueldoEstimado: z.number().int().optional(),
 });
 
-export async function GET () {
+export async function GET() {
+    const session = await auth();
+    if (!session?.user?.id) {
+        return NextResponse.json({ error: "No autenticado" }, { status: 401 });
+    }
+
     const postulaciones = await prisma.postulacion.findMany({
-    where: { usuarioId: UUSARIO_ID_TEMPORAL},
-    orderBy: { fechaPostulacion: "desc" },    
+    where: { usuarioId: session.user.id },
+    orderBy: { fechaPostulacion: "desc" },
     });
     return NextResponse.json(postulaciones);
 }
 
 export async function POST(request: Request) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "No autenticado" }, { status: 401 });
+  }
+
   const body = await request.json();
   const parsed = CrearPostulacionSchema.safeParse(body);
 
@@ -34,7 +43,7 @@ export async function POST(request: Request) {
 const postulacion = await prisma.postulacion.create({
     data: {
         ...parsed.data,
-        usuarioId: UUSARIO_ID_TEMPORAL,
+        usuarioId: session.user.id,
     },
 });
 return NextResponse.json(postulacion, { status: 201 });
