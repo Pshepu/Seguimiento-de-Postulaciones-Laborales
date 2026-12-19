@@ -9,6 +9,10 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    // La CLI de Prisma (migrate, studio, etc.) usa esta conexión directa.
+    // En producción (Supabase) es distinta de DATABASE_URL, que la app usa
+    // en runtime a través de un pooler (pgbouncer). En local ambas apuntan
+    // al mismo Postgres de Docker, así que da lo mismo.
+    url: process.env["DIRECT_URL"],
   },
 });
