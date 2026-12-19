@@ -120,7 +120,7 @@ export default function Home() {
 
   return (
     <main className="mx-auto min-h-screen max-w-2xl px-4 py-8 sm:px-8">
-      <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
           <span className="h-2.5 w-2.5 rounded-full bg-wine" />
           <h1 className="text-xl font-bold sm:text-2xl">Seguimiento de Postulaciones</h1>
@@ -147,6 +147,11 @@ export default function Home() {
           )}
         </div>
       </div>
+
+      <p className="mb-6 text-sm text-foreground/60">
+        Registra cada postulación laboral que haces — empresa, cargo, fecha y estado del proceso —
+        para no perder el hilo de dónde vas con cada una.
+      </p>
 
       {status === "unauthenticated" && (
         <div className="flex flex-col items-center gap-4 rounded-[2rem] border border-foreground/10 bg-foreground/5 p-10 text-center shadow-xl shadow-wine/10 backdrop-blur-sm">
