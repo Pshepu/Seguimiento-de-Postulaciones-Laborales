@@ -6,6 +6,9 @@ import { useSession, signIn, signOut } from "next-auth/react";
 type EstadoPostulacion = "APLICADO" | "ENTREVISTA" | "RECHAZADO" | "OFERTA";
 type Tema = "light" | "dark";
 
+// Error de tipos a propósito, solo para probar que el CI lo detecta.
+const pruebaErrorDeTipos: number = "esto no es un número";
+
 interface Postulacion {
   id: string;
   empresa: string;
